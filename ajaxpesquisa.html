@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Formulário de Cadastro</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        #resultado p {
+            background-color: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+        }
+        #bt {
+            width: 150px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>Formulário de Cadastro</h2>
+        <form>
+            <div class="mb-3">
+                <label for="nome" class="form-label">Nome</label>
+                <input type="text" class="form-control" id="nome" placeholder="Digite seu nome" />
+            </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" placeholder="Digite seu e-mail" />
+            </div>
+            <div class="mb-3">
+                <label for="cpf" class="form-label">CPF</label>
+                <input type="text" class="form-control" id="cpf" placeholder="Digite seu CPF" />
+            </div>
+            <div class="d-flex justify-content-center mt-4">
+                <button type="button" id="bt" class="btn btn-primary px-4">Cadastrar</button>
+            </div>
+        </form>
+
+        <div id="resultado" class="mt-4"></div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // AJAX é uma forma de enviar e receber dados do servidor sem precisar recarregar a página inteira.
+        // Isso deixa o site mais rápido e a experiência do usuário mais legal.
+
+        // jQuery é uma biblioteca de JavaScript que ajuda a escrever código mais fácil e rápido,
+        // principalmente para fazer requisições AJAX e mexer no conteúdo da página.
+
+
+
+        // Guarda os registros que o usuário vai cadastrar (temporário)
+        let registros = [];
+
+        // Pega os elementos do formulário usando jQuery
+        let $botao = $("#bt");        // botão de cadastrar
+        let $campoNome = $("#nome");  // campo nome
+        let $campoEmail = $("#email");// campo email
+        let $campoCpf = $("#cpf");    // campo CPF
+        let $resultado = $("#resultado"); // área onde vamos mostrar os registros cadastrados
+
+        // Quando o botão for clicado, essa função vai rodar
+        $botao.click(function() {
+            // Pega o que o usuário digitou e cria um objeto com esses dados
+            let novoRegistro = {
+                nome: $campoNome.val(),
+                email: $campoEmail.val(),
+                cpf: $campoCpf.val()
+            };
+
+            // Guarda esse registro no array 'registros'
+            registros.push(novoRegistro);
+
+            // Mostra no console os dados que vamos enviar (para ajudar a debuggar)
+            console.log(`Nome: ${novoRegistro.nome} | Email: ${novoRegistro.email} | CPF: ${novoRegistro.cpf}`);
+
+            // Faz a requisição AJAX para enviar os dados para o servidor
+            $.ajax({
+                url: "https://exemplo.com/api/registros",  // aqui você troca pela URL da sua API
+                method: "POST",                             // método POST para enviar dados
+                contentType: "application/json",            // diz que os dados são JSON
+                data: JSON.stringify(novoRegistro),         // transforma o objeto em texto JSON para enviar
+                success: function(response) {
+                    // Se der certo a resposta do servidor, essa função roda
+
+                    // Mostra o que o servidor respondeu, no console
+                    console.log("Resposta do servidor:", response);
+
+                    // Limpa a área onde mostramos os registros, para não repetir
+                    $resultado.empty();
+
+                    // Passa por todos os registros que guardamos e mostra na tela
+                    registros.forEach(function(element) {
+                        let texto = `Nome: ${element.nome} | Email: ${element.email} | CPF: ${element.cpf}`;
+                        // Cria um parágrafo e adiciona dentro da div resultado
+                        $resultado.append($("<p>").text(texto));
+                    });
+
+                    // Depois de mostrar, limpa o array para não repetir os dados
+                    registros = [];
+
+                    // Limpa os campos do formulário para o próximo cadastro
+                    $campoNome.val("");
+                    $campoEmail.val("");
+                    $campoCpf.val("");
+                },
+                error: function(xhr, status, error) {
+                    // Se der erro na requisição, essa função roda
+
+                    // Mostra o erro no console, para a gente entender o que aconteceu
+                    console.error("Erro ao enviar dados:", error);
+
+                    // Mostra uma mensagem para o usuário avisando que deu problema
+                    alert("Não foi possível enviar os dados. Tente novamente.");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
